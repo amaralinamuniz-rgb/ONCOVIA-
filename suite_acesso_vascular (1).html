@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Suite de Apoio à Decisão — Acesso Vascular Oncológico</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+
+  :root{
+    --ink:#16242B;
+    --ink-soft:#3E4F57;
+    --paper:#F4F6F5;
+    --paper-card:#FFFFFF;
+    --line:#D8DDDB;
+    --teal:#0E7C7B;
+    --teal-deep:#085041;
+    --teal-tint:#E1F0EE;
+    --verde:#2E8B57;
+    --verde-tint:#E7F3EC;
+    --amarelo:#B8860B;
+    --amarelo-tint:#FBF1DC;
+    --laranja:#C2570B;
+    --laranja-tint:#FBE9DC;
+    --vermelho:#B23A2E;
+    --vermelho-tint:#FBE4E1;
+    --sidebar:#0F1B21;
+    --sidebar-line:#22323A;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'IBM Plex Sans', sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.5;
+  }
+  .triage-shell{
+    display:grid;
+    grid-template-columns:260px 1fr;
+    min-height:100vh;
+  }
+  /* ---------- SIDEBAR ---------- */
+  .sidebar{
+    background:var(--sidebar);
+    color:#CFE0DD;
+    padding:24px 18px;
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+  }
+  .brand{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:18px;
+    color:#fff;
+    letter-spacing:0.2px;
+  }
+  .brand small{
+    display:block;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    color:#7FA39C;
+    letter-spacing:0.6px;
+    text-transform:uppercase;
+    margin-top:4px;
+  }
+  .nav-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:0.8px;
+    color:#5E7D77;
+    margin:6px 0 2px;
+  }
+  .nav-list{
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+  }
+  .nav-item{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    border:none;
+    background:transparent;
+    color:#CFE0DD;
+    text-align:left;
+    padding:9px 10px;
+    border-radius:6px;
+    cursor:pointer;
+    font-size:13.5px;
+    font-family:'IBM Plex Sans', sans-serif;
+    transition:background .12s ease;
+  }
+  .nav-item:hover{ background:#16252B; }
+  .nav-item.active{ background:#17312D; color:#fff; }
+  .badge{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    font-weight:500;
+    color:var(--sidebar);
+    background:#7FB8AE;
+    border-radius:4px;
+    width:24px;
+    height:18px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-shrink:0;
+  }
+  .sidebar-foot{
+    margin-top:auto;
+    border-top:1px solid var(--sidebar-line);
+    padding-top:14px;
+    font-size:11.5px;
+    color:#5E7D77;
+    line-height:1.5;
+  }
+  .restart-btn{
+    margin-top:10px;
+    width:100%;
+    border:1px solid var(--sidebar-line);
+    background:transparent;
+    color:#CFE0DD;
+    padding:8px 10px;
+    border-radius:6px;
+    font-size:12.5px;
+    cursor:pointer;
+    font-family:'IBM Plex Sans', sans-serif;
+  }
+  .restart-btn:hover{ background:#16252B; }
+
+  /* ---------- MAIN ---------- */
+  .main{
+    display:flex;
+    flex-direction:column;
+    max-width:880px;
+  }
+  .topbar{
+    background:var(--paper);
+    border-bottom:1px solid var(--line);
+    padding:16px 32px 14px;
+  }
+  .topbar h1{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:19px;
+    font-weight:600;
+    margin:0 0 2px;
+  }
+  .topbar .sub{
+    font-size:12.5px;
+    color:var(--ink-soft);
+  }
+  .crumbtrack{
+    margin-top:12px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .gauge{
+    flex-shrink:0;
+    display:flex;
+    align-items:center;
+    gap:5px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:0.4px;
+  }
+  .gauge-seg{
+    width:26px;
+    height:7px;
+    border-radius:2px;
+    background:#E4E7E5;
+  }
+  .gauge-seg.on-verde{background:var(--verde);}
+  .gauge-seg.on-amarelo{background:var(--amarelo);}
+  .gauge-seg.on-laranja{background:var(--laranja);}
+  .gauge-seg.on-vermelho{background:var(--vermelho);}
+  .gauge-label{
+    margin-left:6px;
+    padding:2px 9px;
+    border-radius:20px;
+    font-weight:500;
+    background:#E4E7E5;
+    color:var(--ink-soft);
+  }
+  .gauge-label.lv-verde{background:var(--verde-tint); color:var(--verde);}
+  .gauge-label.lv-amarelo{background:var(--amarelo-tint); color:var(--amarelo);}
+  .gauge-label.lv-laranja{background:var(--laranja-tint); color:var(--laranja);}
+  .gauge-label.lv-vermelho{background:var(--vermelho-tint); color:var(--vermelho); font-weight:600;}
+  .crumbs{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:#8B9A97;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .crumbs b{ color:var(--ink-soft); font-weight:500; }
+
+  .disclaimer{
+    margin:16px 32px 0;
+    background:#FBF7EC;
+    border:1px solid #E9DDB8;
+    border-radius:8px;
+    padding:10px 14px;
+    font-size:12px;
+    color:#6B5410;
+    display:flex;
+    gap:8px;
+  }
+  .disclaimer .mark{
+    font-family:'IBM Plex Mono', monospace;
+    font-weight:600;
+    flex-shrink:0;
+  }
+
+  .thread{
+    flex:1;
+    padding:20px 32px 140px;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+  }
+
+  .msg-bot{
+    display:flex;
+    gap:12px;
+    max-width:640px;
+  }
+  .avatar{
+    width:30px;
+    height:30px;
+    border-radius:7px;
+    background:var(--teal);
+    color:#fff;
+    flex-shrink:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    font-weight:500;
+  }
+  .card{
+    background:var(--paper-card);
+    border:1px solid var(--line);
+    border-left:4px solid var(--teal);
+    border-radius:8px;
+    padding:14px 16px;
+    font-size:14px;
+  }
+  .card.lv-verde{ border-left-color:var(--verde); }
+  .card.lv-amarelo{ border-left-color:var(--amarelo); }
+  .card.lv-laranja{ border-left-color:var(--laranja); }
+  .card.lv-vermelho{ border-left-color:var(--vermelho); background:var(--vermelho-tint); }
+  .card-tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:0.6px;
+    font-weight:500;
+    margin-bottom:7px;
+    color:var(--teal-deep);
+  }
+  .card.lv-verde .card-tag{ color:var(--verde); }
+  .card.lv-amarelo .card-tag{ color:var(--amarelo); }
+  .card.lv-laranja .card-tag{ color:var(--laranja); }
+  .card.lv-vermelho .card-tag{ color:var(--vermelho); }
+  .card p{ margin:0 0 8px; }
+  .card p:last-child{ margin-bottom:0; }
+  .card ul{ margin:0 0 8px 18px; padding:0; }
+  .card li{ margin-bottom:5px; }
+  .card li:last-child{ margin-bottom:0; }
+
+  .msg-user{
+    align-self:flex-end;
+    background:var(--ink);
+    color:#fff;
+    padding:8px 14px;
+    border-radius:18px 18px 4px 18px;
+    font-size:13.5px;
+    max-width:480px;
+  }
+
+  .options{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    max-width:640px;
+    margin-left:42px;
+  }
+  .opt-btn{
+    text-align:left;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:10px 14px;
+    font-size:13.5px;
+    font-family:'IBM Plex Sans', sans-serif;
+    color:var(--ink);
+    cursor:pointer;
+    transition:border-color .12s ease, background .12s ease;
+  }
+  .opt-btn:hover{ border-color:var(--teal); background:var(--teal-tint); }
+  .opt-btn:focus-visible{ outline:2px solid var(--teal); outline-offset:1px; }
+  .opt-btn .k{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:#8B9A97;
+    margin-right:8px;
+  }
+
+  .menu-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    max-width:640px;
+    margin-left:42px;
+  }
+  .menu-card{
+    text-align:left;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:9px;
+    padding:12px 13px;
+    cursor:pointer;
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+  }
+  .menu-card:hover{ border-color:var(--teal); background:var(--teal-tint); }
+  .menu-card .badge2{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    font-weight:600;
+    background:var(--teal-tint);
+    color:var(--teal-deep);
+    border-radius:5px;
+    width:26px;
+    height:22px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-shrink:0;
+  }
+  .menu-card .t{ font-size:13.5px; font-weight:500; margin-bottom:2px; }
+  .menu-card .d{ font-size:11.5px; color:var(--ink-soft); }
+
+  @media (max-width: 720px){
+    .triage-shell{ grid-template-columns:1fr; }
+    .sidebar{ display:none; }
+    .menu-grid{ grid-template-columns:1fr; margin-left:0; }
+    .options{ margin-left:0; }
+    .thread, .topbar, .disclaimer{ padding-left:16px; padding-right:16px; margin-left:0; margin-right:0; }
+  }
+
+
+/* ===== ONCOVIA-specific styles ===== */
+
+  :root{
+    --ink:#16242B; --ink-soft:#3E4F57;
+    --paper:#F4F6F5; --paper-card:#FFFFFF; --line:#D8DDDB;
+    --teal:#0E7C7B; --teal-deep:#085041; --teal-tint:#E1F0EE;
+    --verde:#2E8B57; --verde-tint:#E7F3EC;
+    --amarelo:#B8860B; --amarelo-tint:#FBF1DC;
+    --vermelho:#B23A2E; --vermelho-tint:#FBE4E1;
+    --sidebar:#0F1B21; --sidebar-line:#22323A;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{ font-family:'IBM Plex Sans', sans-serif; background:var(--paper); color:var(--ink); line-height:1.5; }
+
+  .oncovia-shell{ max-width:760px; margin:0 auto; min-height:100vh; display:flex; flex-direction:column; }
+
+  .topbar{
+    background:var(--paper); border-bottom:1px solid var(--line);
+    padding:18px 28px 14px;
+  }
+  .brandrow{ display:flex; align-items:center; gap:12px; }
+  .mark{
+    width:38px; height:38px; border-radius:10px; background:var(--ink); color:#fff;
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+    font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:13px;
+  }
+  .brandrow h1{ font-family:'Space Grotesk', sans-serif; font-size:18px; font-weight:600; margin:0; }
+  .brandrow .sub{ font-size:11.5px; color:var(--ink-soft); font-family:'IBM Plex Mono', monospace; letter-spacing:.3px; }
+
+  .progresswrap{ margin-top:14px; }
+  .progressbar{ height:5px; border-radius:3px; background:#E4E7E5; overflow:hidden; }
+  .progressbar-fill{ height:100%; background:var(--teal); width:0%; transition:width .25s ease; }
+  .progress-label{ font-family:'IBM Plex Mono', monospace; font-size:10.5px; color:#8B9A97; margin-top:6px; display:flex; justify-content:space-between; }
+
+  .disclaimer{
+    margin:14px 28px 0; background:#FBF7EC; border:1px solid #E9DDB8; border-radius:8px;
+    padding:10px 14px; font-size:12px; color:#6B5410; display:flex; gap:8px;
+  }
+  .disclaimer .ic{ font-family:'IBM Plex Mono', monospace; font-weight:600; flex-shrink:0; }
+
+  .thread{ flex:1; padding:20px 28px 100px; display:flex; flex-direction:column; gap:14px; }
+
+  /* ---- intro screen ---- */
+  .intro-card{
+    background:var(--paper-card); border:1px solid var(--line); border-radius:12px; padding:22px 22px 20px;
+  }
+  .intro-card h2{ font-family:'Space Grotesk', sans-serif; font-size:16px; margin:0 0 6px; }
+  .intro-card p{ font-size:13.5px; color:var(--ink-soft); margin:0 0 14px; }
+  .domain-chip-row{ display:flex; flex-direction:column; gap:8px; margin-bottom:16px; }
+  .domain-chip{ display:flex; gap:10px; align-items:flex-start; padding:10px 12px; background:var(--teal-tint); border-radius:8px; }
+  .domain-chip .num{
+    font-family:'IBM Plex Mono', monospace; font-weight:600; font-size:11px; color:var(--teal-deep);
+    background:#fff; border-radius:5px; width:24px; height:22px; display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .domain-chip .txt{ font-size:13px; }
+  .domain-chip .txt b{ display:block; font-size:12.5px; margin-bottom:1px;}
+  .start-btn{
+    background:var(--ink); color:#fff; border:none; border-radius:8px; padding:11px 20px;
+    font-family:'IBM Plex Sans', sans-serif; font-size:13.5px; font-weight:500; cursor:pointer;
+  }
+  .start-btn:hover{ background:#243944; }
+
+  /* ---- question cards ---- */
+  .msg-bot{ display:flex; gap:12px; max-width:660px; }
+  .avatar{
+    width:30px; height:30px; border-radius:7px; background:var(--teal); color:#fff; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center; font-family:'IBM Plex Mono', monospace; font-size:11px;
+  }
+  .card{ background:var(--paper-card); border:1px solid var(--line); border-left:4px solid var(--teal); border-radius:8px; padding:14px 16px; font-size:14px; }
+  .card-tag{ font-family:'IBM Plex Mono', monospace; font-size:10.5px; text-transform:uppercase; letter-spacing:.6px; font-weight:500; color:var(--teal-deep); margin-bottom:7px; }
+  .card p{ margin:0; }
+  .card .domain-of{ font-size:11px; color:#8B9A97; margin-top:4px; }
+
+  .msg-user{ align-self:flex-end; background:var(--ink); color:#fff; padding:8px 14px; border-radius:18px 18px 4px 18px; font-size:13.5px; max-width:480px; }
+
+  .opts{ display:flex; flex-direction:column; gap:8px; max-width:660px; margin-left:42px; }
+  .opt-btn{
+    text-align:left; border:1px solid var(--line); border-radius:8px; padding:10px 14px; font-size:13.5px;
+    font-family:'IBM Plex Sans', sans-serif; color:var(--ink); cursor:pointer; display:flex; gap:10px; align-items:flex-start;
+    background:#fff; transition:border-color .12s ease, background .12s ease;
+  }
+  .opt-btn .scoreb{
+    font-family:'IBM Plex Mono', monospace; font-weight:600; font-size:11.5px; flex-shrink:0;
+    width:20px; height:20px; border-radius:5px; display:flex; align-items:center; justify-content:center; color:#fff;
+  }
+  .opt-btn[data-s="0"] .scoreb{ background:var(--verde); }
+  .opt-btn[data-s="1"] .scoreb{ background:var(--amarelo); }
+  .opt-btn[data-s="2"] .scoreb{ background:var(--vermelho); }
+  .opt-btn:hover{ border-color:var(--teal); background:var(--teal-tint); }
+
+  /* ---- results dashboard ---- */
+  .dash{ background:var(--paper-card); border:1px solid var(--line); border-radius:12px; padding:22px; max-width:660px; }
+  .dash-head{ display:flex; gap:18px; align-items:center; margin-bottom:18px; }
+  .ring-wrap{ position:relative; width:108px; height:108px; flex-shrink:0; }
+  .ring-wrap svg{ transform:rotate(-90deg); }
+  .ring-score{
+    position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  }
+  .ring-score .n{ font-family:'Space Grotesk', sans-serif; font-size:26px; font-weight:700; line-height:1; }
+  .ring-score .o{ font-family:'IBM Plex Mono', monospace; font-size:10px; color:var(--ink-soft); }
+  .dash-head-text h3{ font-family:'Space Grotesk', sans-serif; font-size:17px; margin:0 0 4px; }
+  .pill{ display:inline-block; padding:3px 11px; border-radius:20px; font-size:12px; font-weight:600; font-family:'IBM Plex Mono', monospace; text-transform:uppercase; letter-spacing:.4px; }
+  .pill.verde{ background:var(--verde-tint); color:var(--verde); }
+  .pill.amarelo{ background:var(--amarelo-tint); color:var(--amarelo); }
+  .pill.vermelho{ background:var(--vermelho-tint); color:var(--vermelho); }
+
+  .global-plan{ border-radius:9px; padding:14px 16px; margin-bottom:18px; }
+  .global-plan.verde{ background:var(--verde-tint); }
+  .global-plan.amarelo{ background:var(--amarelo-tint); }
+  .global-plan.vermelho{ background:var(--vermelho-tint); }
+  .global-plan h4{ margin:0 0 8px; font-size:12.5px; font-family:'IBM Plex Mono', monospace; text-transform:uppercase; letter-spacing:.4px; }
+  .global-plan ul{ margin:0; padding-left:18px; font-size:13.5px; }
+  .global-plan li{ margin-bottom:4px; }
+
+  .domain-cards{ display:flex; flex-direction:column; gap:10px; }
+  .dcard{ border:1px solid var(--line); border-radius:9px; padding:13px 15px; }
+  .dcard-top{ display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+  .dcard-top .name{ font-size:13.5px; font-weight:600; }
+  .dcard-bar{ height:6px; border-radius:3px; background:#E4E7E5; overflow:hidden; margin-bottom:10px; }
+  .dcard-bar-fill{ height:100%; }
+  .dcard-bar-fill.verde{ background:var(--verde); }
+  .dcard-bar-fill.amarelo{ background:var(--amarelo); }
+  .dcard-bar-fill.vermelho{ background:var(--vermelho); }
+  .dcard-row{ font-size:12.5px; margin-bottom:5px; }
+  .dcard-row b{ font-family:'IBM Plex Mono', monospace; font-size:10px; text-transform:uppercase; letter-spacing:.3px; color:var(--ink-soft); display:block; margin-bottom:2px; }
+
+  .restart-row{ margin-top:18px; display:flex; }
+  .restart-btn{
+    border:1px solid var(--line); background:#fff; color:var(--ink); padding:9px 16px; border-radius:8px;
+    font-size:13px; cursor:pointer; font-family:'IBM Plex Sans', sans-serif;
+  }
+  .restart-btn:hover{ border-color:var(--teal); background:var(--teal-tint); }
+
+  @media (max-width:640px){
+    .topbar, .thread, .disclaimer{ padding-left:16px; padding-right:16px; }
+    .opts{ margin-left:0; }
+    .dash-head{ flex-direction:column; align-items:flex-start; }
+  }
+
+
+/* ===== Suite tab bar ===== */
+
+  .suite-tabbar{
+    position:sticky; top:0; z-index:20;
+    background:var(--sidebar, #0F1B21);
+    border-bottom:1px solid #22323A;
+    padding:0 20px;
+  }
+  .suite-tabbar-inner{
+    max-width:1180px; margin:0 auto;
+    display:flex; align-items:center; justify-content:space-between;
+    flex-wrap:wrap; gap:10px;
+    padding:10px 0;
+  }
+  .suite-title{
+    font-family:'Space Grotesk', sans-serif; font-size:13.5px; font-weight:600;
+    color:#fff; letter-spacing:.2px;
+  }
+  .tabs{ display:flex; gap:6px; }
+  .tab-btn{
+    font-family:'IBM Plex Sans', sans-serif; font-size:12.5px; font-weight:500;
+    background:transparent; color:#9FB6B1; border:1px solid #22323A;
+    padding:7px 14px; border-radius:7px; cursor:pointer;
+  }
+  .tab-btn:hover{ background:#16252B; color:#fff; }
+  .tab-btn.active{ background:#0E7C7B; color:#fff; border-color:#0E7C7B; }
+  .panel{ display:none; }
+  .panel.active{ display:block; }
+
+</style>
+</head>
+<body>
+
+<div class="suite-tabbar">
+  <div class="suite-tabbar-inner">
+    <span class="suite-title">Suite de Apoio à Decisão — Acesso Vascular Oncológico</span>
+    <div class="tabs">
+      <button class="tab-btn active" id="tabBtnTriage" data-tab="triage">Triagem de Complicações</button>
+      <button class="tab-btn" id="tabBtnOncovia" data-tab="oncovia">ONCOVIA® · Classificação de Risco</button>
+    </div>
+  </div>
+</div>
+
+<div id="panel-triage" class="panel active">
+
+
+<div class="triage-shell">
+
+  <aside class="sidebar">
+    <div class="brand">Console de Triagem
+      <small>PICC · PORT · Oncologia</small>
+    </div>
+
+    <div>
+      <div class="nav-label">Fluxos de decisão</div>
+      <div class="nav-list" id="tg_navList"></div>
+    </div>
+
+    <button class="restart-btn" id="tg_restartBtn">↺ Reiniciar conversa</button>
+
+    <div class="sidebar-foot">
+      Protótipo educacional baseado nos POPs institucionais (extravasamento, desobstrução PICC/PORT, implantação/manutenção PICC). Não substitui o protocolo vigente, a avaliação médica ou o julgamento clínico. Validar com Enfermagem / CCIH / TTI antes de uso real.
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <h1>Triagem de complicações de cateter central</h1>
+      <div class="sub">Apoio à decisão de enfermagem oncológica — baseado nos POPs institucionais (extravasamento, desobstrução de PICC/PORT, implantação/manutenção de PICC) e nos Padrões de Prática da INS, 2024</div>
+      <div class="crumbtrack">
+        <div class="gauge" id="tg_gauge">
+          <div class="gauge-seg" id="tg_seg1"></div>
+          <div class="gauge-seg" id="tg_seg2"></div>
+          <div class="gauge-seg" id="tg_seg3"></div>
+          <div class="gauge-seg" id="tg_seg4"></div>
+          <span class="gauge-label" id="tg_gaugeLabel">sem triagem ativa</span>
+        </div>
+        <div class="crumbs" id="tg_crumbs"></div>
+      </div>
+    </div>
+
+    <div class="disclaimer">
+      <span class="mark">⚠</span>
+      <span>Ferramenta de apoio educacional para fins de demonstração. Toda conduta deve seguir o protocolo vigente da instituição e ser confirmada com a equipe médica responsável. Em caso de instabilidade clínica, acione o time de emergência imediatamente — não aguarde a árvore de decisão.</span>
+    </div>
+
+    <div class="thread" id="tg_thread"></div>
+  </main>
+
+</div>
+
+
+</div>
+
+<div id="panel-oncovia" class="panel">
+
+<div class="oncovia-shell">
+
+  <div class="topbar">
+    <div class="brandrow">
+      <div class="mark">OV</div>
+      <div>
+        <h1>ONCOVIA®</h1>
+        <div class="sub">PLATAFORMA DE NAVEGAÇÃO CLÍNICA E AUTOCUIDADO · ACESSO VASCULAR ONCOLÓGICO</div>
+      </div>
+    </div>
+    <div class="progresswrap">
+      <div class="progressbar"><div class="progressbar-fill" id="ov_progFill"></div></div>
+      <div class="progress-label"><span id="ov_progText">Avaliação não iniciada</span><span id="ov_progDomain"></span></div>
+    </div>
+  </div>
+
+  <div class="disclaimer">
+    <span class="ic">⚠</span>
+    <span>Protótipo educacional do instrumento ONCOVIA®. As âncoras de pontuação 0/1/2 e os planos de ação apresentados são propostas iniciais baseadas na Teoria do Déficit de Autocuidado de Dorothea Orem e em princípios gerais de enfermagem oncológica — devem ser validados e ajustados pela equipe clínica antes de uso real. Não substitui avaliação médica em caso de instabilidade clínica.</span>
+  </div>
+
+  <div class="thread" id="ov_thread"></div>
+</div>
+
+
+</div>
+
+<script>
+/* ---- alternância de abas ---- */
+(function(){
+  const triageBtn = document.getElementById('tabBtnTriage');
+  const oncoviaBtn = document.getElementById('tabBtnOncovia');
+  const triagePanel = document.getElementById('panel-triage');
+  const oncoviaPanel = document.getElementById('panel-oncovia');
+
+  function showTab(tab){
+    const isTriage = tab === 'triage';
+    triagePanel.classList.toggle('active', isTriage);
+    oncoviaPanel.classList.toggle('active', !isTriage);
+    triageBtn.classList.toggle('active', isTriage);
+    oncoviaBtn.classList.toggle('active', !isTriage);
+    window.scrollTo({top:0});
+  }
+  triageBtn.addEventListener('click', ()=>showTab('triage'));
+  oncoviaBtn.addEventListener('click', ()=>showTab('oncovia'));
+})();
+</script>
+
+<script>
+(function(){
+
+/* ---------------------------------------------------------
+   DADOS: categorias e árvore de decisão
+--------------------------------------------------------- */
+const categories = [
+  {id:"inf",  code:"IN", title:"Suspeita de infecção",          start:"inf_q1"},
+  {id:"ocl",  code:"OC", title:"Oclusão / disfunção",            start:"ocl_q1"},
+  {id:"extr", code:"EX", title:"Extravasamento de vesicante",    start:"extr_q1"},
+  {id:"tvp",  code:"TV", title:"Trombose / TEP",                 start:"tvp_q1"},
+  {id:"desl", code:"DM", title:"Deslocamento / migração",        start:"desl_q1"},
+  {id:"rupt", code:"RP", title:"Ruptura / pinch-off",            start:"rupt_q1"},
+  {id:"site", code:"ST", title:"Sítio de inserção do PORT",      start:"site_q1"},
+];
+
+const catDescByCode = {
+  IN:"Febre, calafrios, secreção, eritema",
+  OC:"Sem refluxo, resistência ao infundir",
+  EX:"Dor, edema, queimação durante infusão",
+  TV:"Edema de membro, dispneia súbita",
+  DM:"Mudança de posição/comprimento do cateter",
+  RP:"Resistência postural, extravasamento de fluido",
+  ST:"Deiscência, necrose, exposição do reservatório",
+};
+
+const flow = {
+
+  menu: {
+    bot: "Selecione, abaixo, a complicação mais próxima do que você está observando agora. Cada fluxo termina com uma recomendação e, quando aplicável, um alerta de escalonamento imediato.",
+    isMenu: true
+  },
+
+  /* ---------------- INFECÇÃO ---------------- */
+  inf_q1: {
+    bot: "O paciente apresenta sinais sistêmicos de sepse: febre ≥38°C com calafrios, hipotensão, taquicardia, taquipneia ou confusão mental nova?",
+    options: [
+      {text:"Sim, há sinais de instabilidade sistêmica", next:"inf_sepse_red"},
+      {text:"Não, sinais vitais estáveis", next:"inf_q2"},
+    ]
+  },
+  inf_sepse_red: {
+    level:"vermelho", tag:"emergência — acionar agora",
+    bot: "<p><b>Possível sepse relacionada a cateter (CABSI — infecção de corrente sanguínea relacionada a cateter).</b> Não aguarde o restante da triagem.</p><ul><li>Acionar imediatamente médico assistente / time de resposta rápida</li><li>Manter o cateter instalado — a retirada do dispositivo é decisão clínica e multiprofissional, não uma conduta automática de enfermagem</li><li>Coletar hemoculturas pareadas (uma periférica e uma de cada lúmen do cateter) antes da primeira dose de antibiótico, se isso não atrasar o início do tratamento</li><li>Reavaliar sinais vitais em intervalo curto e preparar suporte hemodinâmico conforme protocolo de sepse da instituição</li><li>Documentar horário do início dos sinais e todas as ações realizadas</li></ul>",
+    end:true
+  },
+  inf_q2: {
+    bot: "Há sinais localizados — eritema, calor, dor ou secreção purulenta no sítio de saída do PICC ou na loja subcutânea do PORT?",
+    options: [
+      {text:"Sim, há sinais locais", next:"inf_local_action"},
+      {text:"Não há sinais locais visíveis", next:"inf_q3"},
+    ]
+  },
+  inf_local_action: {
+    level:"laranja", tag:"notificar e investigar",
+    bot: "<p><b>Suspeita de infecção localizada</b> (sítio de saída, túnel ou loja do reservatório) — pode evoluir para contaminação do óstio ou da corrente sanguínea.</p><ul><li>Notificar o médico assistente e a equipe de controle de infecção (CCIH)</li><li>Coletar cultura da secreção, se presente, e considerar hemoculturas pareadas</li><li>Intensificar a avaliação do sítio a cada turno e fotografar/medir a área quando possível, conforme rotina do serviço</li><li>A indicação de retirada do cateter é avaliada de forma clínica e multiprofissional — não remova o dispositivo isoladamente, exceto em tunelite extensa ou sinais de sepse</li><li>Reforçar técnica asséptica (no touch no óstio) nos próximos curativos e manipulações</li></ul>",
+    end:true
+  },
+  inf_q3: {
+    bot: "O paciente está neutropênico (ou em risco de neutropenia pelo tratamento atual) e apresenta febre isolada, sem foco aparente?",
+    options: [
+      {text:"Sim, suspeita de neutropenia febril", next:"inf_neutro_action"},
+      {text:"Não — sem febre ou sem neutropenia", next:"inf_normal_action"},
+    ]
+  },
+  inf_neutro_action: {
+    level:"laranja", tag:"protocolo de neutropenia febril",
+    bot: "<p><b>Tratar como neutropenia febril até prova em contrário.</b></p><ul><li>Acionar o protocolo institucional de neutropenia febril sem demora</li><li>Coletar hemoculturas pareadas (periférica + cada lúmen do cateter) antes do antibiótico, sem atrasar o início da antibioticoterapia empírica</li><li>Comunicar o médico para definição da terapia empírica conforme diretriz local</li><li>Monitorar sinais vitais com maior frequência nas próximas horas</li></ul>",
+    end:true
+  },
+  inf_normal_action: {
+    level:"verde", tag:"observação padrão",
+    bot: "<p><b>Sem critérios de alarme neste momento.</b></p><ul><li>Manter monitorização clínica de rotina e reavaliar o sítio do cateter a cada turno</li><li>Orientar o paciente e a família sobre sinais de alerta para procurar atendimento (febre, dor, secreção, vermelhidão)</li><li>Documentar o exame do sítio e os achados negativos</li></ul>",
+    end:true
+  },
+
+  /* ---------------- OCLUSÃO ---------------- */
+  ocl_q1: {
+    bot: "Ao tentar infundir ou aspirar, há dor importante, edema ou queimação no trajeto do cateter ou no membro durante a manobra?",
+    options: [
+      {text:"Sim, há dor/edema associados", next:"ocl_redirect"},
+      {text:"Não, apenas resistência sem dor", next:"ocl_q2"},
+    ]
+  },
+  ocl_redirect: {
+    level:"vermelho", tag:"interromper e reavaliar",
+    bot: "<p><b>Pare a infusão imediatamente.</b> Resistência associada a dor ou edema sugere extravasamento ou ruptura, não uma oclusão simples.</p><ul><li>Não force a infusão nem o flush</li><li>Avalie o fluxo de <b>extravasamento de vesicante</b> ou de <b>ruptura/pinch-off</b> no menu lateral</li><li>Comunique o médico assistente antes de retomar qualquer infusão</li></ul>",
+    end:true
+  },
+  ocl_q2: {
+    bot: "A resistência tem relação com a posição do paciente, do braço ou com clamps/torções visíveis no equipo ou no cateter?",
+    options: [
+      {text:"Sim, parece ser causa mecânica/postural", next:"ocl_mech_action"},
+      {text:"Não, resistência persiste em qualquer posição", next:"ocl_q3"},
+    ]
+  },
+  ocl_mech_action: {
+    level:"verde", tag:"causa mecânica provável",
+    bot: "<p><b>Investigar e corrigir causas mecânicas antes de qualquer manobra invasiva.</b></p><ul><li>Verificar clamps, conexões, curvaturas do equipo e posição de cateter/agulha do PORT</li><li>Solicitar ao paciente mudança de posição do braço, ombro ou decúbito e reavaliar o fluxo</li><li>Se for PORT, confirmar que a agulha está corretamente posicionada no septo</li><li>Se a suspeita for de compressão do cateter entre clavícula e primeira costela (mais comum em PORT subclávio de longa duração), considerar avaliação radiológica e ver o fluxo de <b>ruptura/pinch-off</b></li></ul>",
+    end:true
+  },
+  ocl_q3: {
+    bot: "Há ausência de refluxo sanguíneo, mas é possível infundir com alguma resistência (sugestivo de oclusão trombótica parcial)?",
+    options: [
+      {text:"Sim, esse é o padrão observado", next:"ocl_desobst_action"},
+      {text:"Não consigo infundir nem aspirar (oclusão total)", next:"ocl_total_action"},
+    ]
+  },
+  ocl_desobst_action: {
+    level:"amarelo", tag:"1ª etapa — desobstrução com SF 0,9%",
+    bot: "<p><b>Padrão compatível com oclusão (parcial ou total). Iniciar desobstrução conforme POP institucional, em ordem.</b></p><p><b>1ª etapa — soro fisiológico 0,9% com técnica de pressão negativa (three-way):</b></p><ul><li>Conectar torneirinha three-way ao hub do cateter, com uma seringa de 10 mL de SF 0,9% em uma via e uma seringa de 10 mL vazia na outra</li><li>Abrir o sistema para a seringa vazia e tracionar o êmbolo, exercendo pressão negativa</li><li>Manter a pressão negativa e abrir o sistema para a seringa com SF 0,9%, alternando até observar refluxo sanguíneo</li><li><b>O êmbolo nunca deve ser empurrado</b> — apenas tracionado. Empurrar a seringa sob resistência pode romper o cateter</li><li>Após sucesso: trocar o conector valvulado e realizar flush turbilhonado com 10 mL de SF 0,9%</li><li>Nunca utilizar seringa menor que 10 mL para qualquer manobra de desobstrução</li></ul>",
+    options: [
+      {text:"Houve refluxo — desobstrução bem sucedida", next:"ocl_success"},
+      {text:"Sem sucesso com SF 0,9%", next:"ocl_aa_action"},
+    ]
+  },
+  ocl_aa_action: {
+    level:"laranja", tag:"2ª etapa — ácido ascórbico",
+    bot: "<p><b>Sem resposta ao SF 0,9%. Avançar para a 2ª etapa, conforme recomendação da Comissão Interdisciplinar de Cateteres.</b></p><ul><li>Confirmar se há protocolo/prescrição institucional habilitando o uso de ácido ascórbico (vitamina C) para desobstrução</li><li>Repetir a técnica da torneirinha three-way, agora com 5 mL de ácido ascórbico em uma via e seringa vazia na outra, mantendo pressão negativa até refluxo</li><li>O êmbolo continua sem poder ser empurrado em nenhuma etapa</li><li>Trocar o conector valvulado e realizar flush turbilhonado com SF 0,9% após sucesso</li></ul>",
+    options: [
+      {text:"Houve refluxo — desobstrução bem sucedida", next:"ocl_success"},
+      {text:"Ainda sem sucesso", next:"ocl_tauro_action"},
+    ]
+  },
+  ocl_tauro_action: {
+    level:"laranja", tag:"3ª etapa — citrato de taurolidina + uroquinase",
+    bot: "<p><b>Sem resposta ao ácido ascórbico. 3ª etapa: TauroLock (taurolidina + citrato 4% + uroquinase 25.000 UI), mediante prescrição médica.</b></p><ul><li>Diluir a solução conforme bula e aspirar 1 mL</li><li>Repetir a técnica da torneirinha three-way com pressão negativa até refluxo</li><li>A solução pode permanecer dentro do cateter por 30 a 40 minutos para melhor ação trombolítica antes de reavaliar</li><li>Trocar o conector valvulado e realizar flush turbilhonado com SF 0,9% após sucesso</li></ul>",
+    options: [
+      {text:"Houve refluxo após o tempo de permanência", next:"ocl_success"},
+      {text:"Obstrução persiste mesmo após as 3 etapas", next:"ocl_troca_action"},
+    ]
+  },
+  ocl_success: {
+    level:"verde", tag:"desobstrução concluída",
+    bot: "<p><b>Cateter desobstruído com sucesso.</b></p><ul><li>Realizar flush turbilhonado final com SF 0,9% e confirmar fluxo e refluxo livres</li><li>Documentar qual etapa resolveu a obstrução, conforme registro institucional (INTRANET)</li><li>Reforçar lavagem do cateter antes e depois de cada medicação, ou a cada 6 horas se em infusão contínua ou sem uso</li></ul>",
+    end:true
+  },
+  ocl_troca_action: {
+    level:"laranja", tag:"sem resposta — avaliar troca do dispositivo",
+    bot: "<p><b>Obstrução refratária às 3 etapas de desobstrução química.</b></p><ul><li>Comunicar o médico assistente e o Time de Terapia Infusional (TTI)</li><li>Avaliar a necessidade de imagem para descartar causa mecânica (dobra, mau posicionamento, fratura) antes de indicar a troca do dispositivo</li><li>Não insistir em novas tentativas de força mecânica com seringas pequenas</li></ul>",
+    end:true
+  },
+  ocl_total_action: {
+    level:"laranja", tag:"oclusão total — avaliação dirigida",
+    bot: "<p><b>Oclusão total (sem infusão e sem aspiração).</b></p><ul><li>Comunicar o médico assistente antes de qualquer manobra de desobstrução</li><li>Avaliar a necessidade de imagem (raio-x de tórax) para descartar mau posicionamento, dobra ou fratura do cateter antes de iniciar a desobstrução química</li><li>Se a causa mecânica for descartada, seguir as 3 etapas de desobstrução química (SF 0,9% → ácido ascórbico → TauroLock) descritas no fluxo de oclusão parcial</li><li>Não utilizar força mecânica com seringas pequenas</li></ul>",
+    options: [
+      {text:"Causa mecânica descartada — iniciar desobstrução química", next:"ocl_desobst_action"},
+    ]
+  },
+
+  /* ---------------- EXTRAVASAMENTO ---------------- */
+  extr_q1: {
+    bot: "O paciente está recebendo infusão de agente vesicante agora e relata dor, queimação ou ardência local, com edema e ausência de refluxo sanguíneo?",
+    options: [
+      {text:"Sim, sinais agudos durante a infusão", next:"extr_red_action"},
+      {text:"Não está em infusão agora, mas há suspeita tardia", next:"extr_late_action"},
+    ]
+  },
+  extr_red_action: {
+    level:"vermelho", tag:"extravasamento agudo — agir agora",
+    bot: "<p><b>Conduta imediata ao extravasamento, conforme POP institucional.</b></p><ul><li>Interromper a infusão imediatamente</li><li>Buscar o Kit de Extravasamento do setor</li><li>Manter o dispositivo de punção no local e aspirar o máximo possível de quimioterápico remanescente pelo próprio dispositivo</li><li>Retirar o dispositivo de punção utilizado — em PORT, isso é a agulha de acesso; em PICC, avalie junto à equipe médica antes de remover o cateter, pois pode ser necessário preservá-lo para investigar uma possível ruptura como causa do extravasamento</li><li>Não aplicar pressão direta no local</li><li>Solicitar assinatura do TCLE para imagem e fotografar a lesão para acompanhamento da evolução</li><li>Mensurar o diâmetro da lesão e a dor com régua e Escala Visual Analógica (EVA)</li><li>Aplicar compressa <b>quente</b> para alcaloides da vinca (vimblastina, vincristina, vinorelbina) e oxaliplatina; compressa <b>gelada</b> para as demais drogas vesicantes — por 15 a 20 minutos, 4 vezes ao dia nas primeiras 48 horas</li><li>Orientar o paciente a manter o membro acometido elevado nas primeiras 48 horas para reduzir o edema</li><li>Comunicar o médico responsável</li><li>Aplicar dexametasona creme no local ou verificar antídoto próprio da droga, conforme prescrição médica</li><li>Orientar o paciente e acompanhante: uso de compressa, atividades, evitar exposição solar, sinais de evolução negativa (bolhas, ulceração, febre) e necessidade de retorno antes da data agendada</li><li>Atualizar contato telefônico no prontuário e fornecer o telefone da Central de Quimioterapia</li><li>Registrar o evento no livro de ocorrências do setor e preencher o impresso de Eventos Adversos, encaminhando à Gerência de Risco</li></ul>",
+    options: [
+      {text:"Avançar para a reavaliação após o evento", next:"extr_reaval_q"},
+    ]
+  },
+  extr_reaval_q: {
+    bot: "Na reavaliação — diária se a droga for vesicante, ou em até 48 horas — a pele está íntegra, sem sinais de inflamação local?",
+    options: [
+      {text:"Sim, pele íntegra, sem inflamação", next:"extr_pele_integra_action"},
+      {text:"Não, há lesão aberta (flictema, ulceração)", next:"extr_lesao_aberta_action"},
+    ]
+  },
+  extr_pele_integra_action: {
+    level:"verde", tag:"pele íntegra — alta do acompanhamento",
+    bot: "<p><b>Sem sinais de lesão tecidual na reavaliação.</b></p><ul><li>Registrar em prontuário o exame e os achados</li><li>Orientar manutenção dos cuidados domiciliares (compressa, elevação do membro, evitar exposição solar)</li><li>Dar alta do acompanhamento do extravasamento</li><li>Reforçar que o paciente deve retornar antes da data combinada se notar evolução negativa (bolhas, ulceração, febre)</li></ul>",
+    end:true
+  },
+  extr_lesao_aberta_action: {
+    level:"laranja", tag:"lesão aberta — cuidado tecidual",
+    bot: "<p><b>Lesão aberta confirmada na reavaliação.</b></p><ul><li>Comunicar o médico assistente</li><li>Realizar limpeza da lesão com SF 0,9%</li><li>Aplicar antídoto próprio da droga (mediante prescrição médica) ou cobertura específica conforme as características do tecido</li><li>Manter curativo oclusivo (gaze e atadura) para prevenir infecção</li><li>Verificar com o médico assistente a necessidade de encaminhamento à Cirurgia Plástica (especialmente se houver ulceração e necrose) e, se necessário, à Fisioterapia para mobilização do membro</li><li>Sinalizar ao médico assistente sinais de infecção e/ou queixa álgica para avaliar terapia sistêmica</li><li>Registrar a evolução da lesão e a intervenção realizada em prontuário</li><li>Agendar retornos periódicos (1 a 3 vezes por semana, conforme evolução e morbidade) até reestabelecimento total da integridade da pele e controle da dor</li></ul>",
+    end:true
+  },
+  extr_late_action: {
+    level:"laranja", tag:"suspeita tardia — investigar antes de usar",
+    bot: "<p><b>Suspeita de extravasamento sem infusão em curso</b> (mais comum em extravasamento periportal silencioso, com dor que aparece após a sessão).</p><ul><li>Não utilize o dispositivo novamente até avaliação médica</li><li>Solicite avaliação clínica e, se indicado, exame de imagem (ultrassonografia) para investigar coleção periportal ou extravasamento subcutâneo</li><li>Registre detalhadamente o relato do paciente, tempo de início da dor e características locais, incluindo medição com régua e EVA</li><li>Comunique o telefone da Central de Quimioterapia ao paciente para esclarecimento de dúvidas</li></ul>",
+    end:true
+  },
+
+  /* ---------------- TVP / TEP ---------------- */
+  tvp_q1: {
+    bot: "Há edema unilateral do membro, dor, eritema ou dilatação de veias colaterais no braço, ombro ou pescoço do lado do cateter? Se possível, meça a circunferência do braço 2 cm acima do óstio do cateter e compare com a medida basal registrada na implantação.",
+    options: [
+      {text:"Sim, e a diferença é ≥ 3 cm em relação à basal", next:"tvp_local_action"},
+      {text:"Sim, mas a diferença é < 3 cm ou não há medida basal", next:"tvp_q1b"},
+      {text:"Não — sem esses sinais locais", next:"tvp_q2"},
+    ]
+  },
+  tvp_q1b: {
+    level:"amarelo", tag:"sinais inespecíficos — investigar",
+    bot: "<p><b>Sinais locais presentes, mas sem confirmação pelo critério de circunferência (diferença ≥ 3 cm em relação à medida basal, 2 cm acima do óstio do cateter, é sugestiva de TVP).</b></p><ul><li>Repetir a mensuração padronizada e registrar o valor</li><li>Comunicar o médico assistente para correlação clínica, mesmo sem confirmação pelo critério de circunferência</li><li>Reavaliar em curto intervalo e documentar a evolução</li></ul>",
+    end:true
+  },
+  tvp_local_action: {
+    level:"laranja", tag:"suspeita de trombose relacionada a cateter",
+    bot: "<p><b>Quadro compatível com trombose venosa associada ao cateter</b> — diferença ≥ 3 cm entre a circunferência basal e a atual do membro é considerada sugestiva de TVP.</p><ul><li>Comunique o médico assistente e solicite avaliação com eco-doppler (duplex scan) do membro</li><li>Eleve o membro afetado e evite massagear ou comprimir a área</li><li>Suspenda o uso do lúmen comprometido se assim orientado pela equipe médica</li><li>Não remova o cateter sem avaliação médica prévia — a remoção precoce pode aumentar o risco de embolização</li><li>Registre a medida de circunferência e a data da mensuração basal utilizada para comparação</li></ul>",
+    end:true
+  },
+  tvp_q2: {
+    bot: "Há dispneia súbita, dor torácica ou queda da saturação de oxigênio, mesmo sem sinais visíveis no membro?",
+    options: [
+      {text:"Sim, há sinais respiratórios agudos", next:"tvp_pe_red"},
+      {text:"Não há esses sinais agora", next:"tvp_normal_action"},
+    ]
+  },
+  tvp_pe_red: {
+    level:"vermelho", tag:"emergência — possível tromboembolismo pulmonar",
+    bot: "<p><b>Possível tromboembolismo pulmonar — não aguarde confirmação para agir.</b></p><ul><li>Acione o time de emergência / médico assistente imediatamente</li><li>Verifique sinais vitais e ofereça suporte de oxigênio se indicado e disponível conforme protocolo</li><li>Mantenha o paciente em repouso, evite esforço físico</li><li>Não manipule nem utilize o cateter até reavaliação da equipe médica</li></ul>",
+    end:true
+  },
+  tvp_normal_action: {
+    level:"verde", tag:"sem sinais de alarme agora",
+    bot: "<p><b>Sem critérios de emergência neste momento.</b></p><ul><li>Mantenha monitorização clínica e reavalie o membro e os sinais respiratórios periodicamente</li><li>Oriente o paciente sobre sinais de alerta (edema súbito, dor torácica, falta de ar) para comunicação imediata</li><li>Documente o exame realizado</li></ul>",
+    end:true
+  },
+
+  /* ---------------- DESLOCAMENTO / MIGRAÇÃO ---------------- */
+  desl_q1: {
+    bot: "Trata-se de um PICC com aumento do comprimento externo do cateter, resistência nova à infusão ou desconforto no pescoço/ombro durante a infusão?",
+    options: [
+      {text:"Sim, é um PICC com esse padrão", next:"desl_picc_action"},
+      {text:"Não — é sobre o reservatório do PORT", next:"desl_q2"},
+    ]
+  },
+  desl_picc_action: {
+    level:"laranja", tag:"suspeita de migração de ponta",
+    bot: "<p><b>Suspeita de migração da ponta do PICC</b> (frequentemente para a veia jugular).</p><ul><li>Suspenda a infusão até confirmação da posição</li><li>Solicite confirmação radiológica da posição da ponta antes de retomar o uso</li><li>Meça e registre o comprimento externo do cateter e compare com o registro de inserção</li><li>Não reintroduza o segmento externo do cateter manualmente</li></ul>",
+    end:true
+  },
+  desl_q2: {
+    bot: "Há dificuldade nova para acessar o PORT, sensação diferente ao puncionar, rotação visível do reservatório sob a pele, ou extravasamento de líquido sob a pele ao infundir?",
+    options: [
+      {text:"Sim, esse é o quadro observado", next:"desl_port_action"},
+      {text:"Não, acesso e infusão normais", next:"desl_normal_action"},
+    ]
+  },
+  desl_port_action: {
+    level:"laranja", tag:"suspeita de rotação/báscula do PORT",
+    bot: "<p><b>Suspeita de rotação (báscula) do reservatório ou mau posicionamento.</b></p><ul><li>Não force uma nova tentativa de punção no mesmo ponto</li><li>Solicite avaliação médica para confirmar a posição do reservatório e, se necessário, exame de imagem</li><li>Se houver extravasamento de líquido sob a pele durante a infusão, interrompa imediatamente e trate como possível extravasamento (ver fluxo correspondente)</li><li>Pode ser necessária reabordagem cirúrgica para reposicionamento do dispositivo</li></ul>",
+    end:true
+  },
+  desl_normal_action: {
+    level:"verde", tag:"sem sinais de deslocamento",
+    bot: "<p><b>Sem evidência de deslocamento neste momento.</b></p><ul><li>Mantenha a observação de rotina a cada acesso</li><li>Registre comprimento externo (PICC) ou facilidade de acesso (PORT) a cada utilização para referência futura</li></ul>",
+    end:true
+  },
+
+  /* ---------------- RUPTURA / PINCH-OFF ---------------- */
+  rupt_q1: {
+    bot: "Há resistência intermitente à infusão que varia com a posição do braço ou ombro (geralmente pior com o braço elevado), em paciente com PORT de inserção subclávia de longa duração?",
+    options: [
+      {text:"Sim, padrão postural intermitente", next:"rupt_pinch_action"},
+      {text:"Não é esse o padrão", next:"rupt_q2"},
+    ]
+  },
+  rupt_pinch_action: {
+    level:"laranja", tag:"suspeita de pinch-off syndrome",
+    bot: "<p><b>Suspeita de síndrome de pinch-off</b> (compressão do cateter entre a clavícula e a primeira costela).</p><ul><li>Suspenda o uso do cateter até avaliação por imagem</li><li>Solicite raio-x de tórax para avaliar o grau de compressão do cateter</li><li>Comunique o médico assistente — há risco de fratura do cateter e migração de fragmento para a circulação</li><li>Não force a infusão nesta posição do braço</li></ul>",
+    end:true
+  },
+  rupt_q2: {
+    bot: "Há extravasamento de líquido sob a pele próximo ao sítio de inserção ou na loja do PORT durante a infusão, sugerindo desconexão ou fratura do próprio cateter (e não da via de acesso)?",
+    options: [
+      {text:"Sim, há extravasamento sugestivo de fratura", next:"rupt_extra_action"},
+      {text:"Não — não há esse achado", next:"rupt_normal_action"},
+    ]
+  },
+  rupt_extra_action: {
+    level:"vermelho", tag:"suspeita de ruptura — interromper já",
+    bot: "<p><b>Interrompa a infusão imediatamente.</b></p><ul><li>Se o agente em infusão for vesicante, trate também como extravasamento agudo (ver fluxo correspondente) — a prioridade é o agente, não a causa mecânica</li><li>Não tente reiniciar a infusão pelo mesmo dispositivo</li><li>Comunique o médico assistente e solicite avaliação por imagem para confirmar ruptura ou desconexão do cateter</li><li>Registre volume estimado extravasado e aspecto local</li></ul>",
+    end:true
+  },
+  rupt_normal_action: {
+    level:"verde", tag:"sem sinais de ruptura",
+    bot: "<p><b>Sem evidência de ruptura neste momento.</b></p><ul><li>Mantenha observação de rotina e reavalie em caso de qualquer resistência nova</li><li>Documente o exame e os achados negativos</li></ul>",
+    end:true
+  },
+
+  /* ---------------- SÍTIO DO PORT ---------------- */
+  site_q1: {
+    bot: "Há deiscência de sutura, necrose de pele sobre o reservatório ou exposição parcial/total do dispositivo?",
+    options: [
+      {text:"Sim, há comprometimento da pele sobre o PORT", next:"site_action"},
+      {text:"Não — pele íntegra sobre o reservatório", next:"site_normal_action"},
+    ]
+  },
+  site_action: {
+    level:"vermelho", tag:"avaliação cirúrgica urgente",
+    bot: "<p><b>Risco elevado de infecção e extrusão do dispositivo.</b></p><ul><li>Comunique a equipe médica/cirúrgica com urgência</li><li>Realize curativo conforme protocolo institucional, protegendo a área exposta</li><li>Não utilize o PORT para infusão até reavaliação, salvo orientação médica expressa</li><li>Documente a extensão da lesão e fotografe conforme rotina do serviço</li></ul>",
+    end:true
+  },
+  site_normal_action: {
+    level:"verde", tag:"pele íntegra",
+    bot: "<p><b>Sem sinais de comprometimento cutâneo.</b></p><ul><li>Mantenha avaliação de rotina do sítio a cada acesso</li><li>Oriente o paciente sobre cuidados com a pele sobre o reservatório</li></ul>",
+    end:true
+  },
+};
+
+/* ---------------------------------------------------------
+   ESTADO E RENDERIZAÇÃO
+--------------------------------------------------------- */
+let path = [];     // trilha de rótulos para o breadcrumb
+let maxLevel = 0;  // 0 none,1 verde,2 amarelo,3 laranja,4 vermelho
+const levelOrder = {verde:1, amarelo:2, laranja:3, vermelho:4};
+const levelLabel = {verde:"cuidado padrão", amarelo:"atenção", laranja:"urgente", vermelho:"emergência"};
+
+const threadEl = document.getElementById("tg_thread");
+const crumbsEl = document.getElementById("tg_crumbs");
+const gaugeLabelEl = document.getElementById("tg_gaugeLabel");
+const segs = [document.getElementById("tg_seg1"),document.getElementById("tg_seg2"),document.getElementById("tg_seg3"),document.getElementById("tg_seg4")];
+
+function buildNav(){
+  const nav = document.getElementById("tg_navList");
+  nav.innerHTML = "";
+  categories.forEach(c=>{
+    const b = document.createElement("button");
+    b.className = "nav-item";
+    b.id = "nav-"+c.id;
+    b.innerHTML = `<span class="badge">${c.code}</span><span>${c.title}</span>`;
+    b.onclick = ()=> jumpTo(c);
+    nav.appendChild(b);
+  });
+}
+
+function setActiveNav(catId){
+  categories.forEach(c=>{
+    document.getElementById("nav-"+c.id).classList.toggle("active", c.id===catId);
+  });
+}
+
+function jumpTo(cat){
+  path = [cat.title];
+  maxLevel = 0;
+  setActiveNav(cat.id);
+  threadEl.innerHTML = "";
+  updateTop();
+  renderNode(flow[cat.start]);
+}
+
+function resetAll(){
+  path = [];
+  maxLevel = 0;
+  setActiveNav(null);
+  threadEl.innerHTML = "";
+  updateTop();
+  renderNode(flow.menu);
+}
+
+function updateTop(){
+  crumbsEl.innerHTML = path.length ? "<b>"+path.join(" → ")+"</b>" : "Nenhuma triagem iniciada";
+  segs.forEach(s=> s.className = "gauge-seg");
+  for(let i=0;i<maxLevel;i++){
+    const lv = Object.keys(levelOrder)[i];
+    segs[i].classList.add("on-"+lv);
+  }
+  gaugeLabelEl.className = "gauge-label";
+  if(maxLevel===0){
+    gaugeLabelEl.textContent = "sem triagem ativa";
+  } else {
+    const lv = Object.keys(levelOrder)[maxLevel-1];
+    gaugeLabelEl.classList.add("lv-"+lv);
+    gaugeLabelEl.textContent = levelLabel[lv];
+  }
+}
+
+function appendUserChip(text){
+  const div = document.createElement("div");
+  div.className = "msg-user";
+  div.textContent = text;
+  threadEl.appendChild(div);
+}
+
+function appendOptions(node){
+  if(node.isMenu){
+    const grid = document.createElement("div");
+    grid.className = "menu-grid";
+    categories.forEach(c=>{
+      const btn = document.createElement("button");
+      btn.className = "menu-card";
+      btn.innerHTML = `<span class="badge2">${c.code}</span><span><span class="t">${c.title}</span><br><span class="d">${catDescByCode[c.code]}</span></span>`;
+      btn.onclick = ()=>{ appendUserChip(c.title); jumpTo(c); };
+      grid.appendChild(btn);
+    });
+    threadEl.appendChild(grid);
+    return;
+  }
+  if(node.end){
+    const wrap = document.createElement("div");
+    wrap.className = "options";
+    const btn = document.createElement("button");
+    btn.className = "opt-btn";
+    btn.innerHTML = `<span class="k">↺</span>Voltar ao menu principal`;
+    btn.onclick = resetAll;
+    wrap.appendChild(btn);
+    threadEl.appendChild(wrap);
+    return;
+  }
+  if(node.options){
+    const wrap = document.createElement("div");
+    wrap.className = "options";
+    node.options.forEach((opt,i)=>{
+      const btn = document.createElement("button");
+      btn.className = "opt-btn";
+      btn.innerHTML = `<span class="k">${String.fromCharCode(65+i)}</span>${opt.text}`;
+      btn.onclick = ()=>{
+        appendUserChip(opt.text);
+        path.push(opt.text.length>34 ? opt.text.slice(0,34)+"…" : opt.text);
+        renderNode(flow[opt.next]);
+      };
+      wrap.appendChild(btn);
+    });
+    threadEl.appendChild(wrap);
+  }
+}
+
+function renderNode(node){
+  // remove opções antigas
+  const prevOpts = threadEl.querySelectorAll(".options, .menu-grid");
+  prevOpts.forEach(o=>o.remove());
+
+  if(node.level && levelOrder[node.level] > maxLevel){
+    maxLevel = levelOrder[node.level];
+  }
+
+  const row = document.createElement("div");
+  row.className = "msg-bot";
+  const av = document.createElement("div");
+  av.className = "avatar";
+  av.textContent = "Tx";
+  const card = document.createElement("div");
+  card.className = "card" + (node.level ? " lv-"+node.level : "");
+  let html = "";
+  if(node.tag){
+    html += `<div class="card-tag">${node.tag}</div>`;
+  }
+  html += node.bot.startsWith("<p") || node.bot.startsWith("<ul") ? node.bot : `<p>${node.bot}</p>`;
+  card.innerHTML = html;
+  row.appendChild(av);
+  row.appendChild(card);
+  threadEl.appendChild(row);
+
+  updateTop();
+  appendOptions(node);
+  window.scrollTo({top: document.body.scrollHeight, behavior:"smooth"});
+}
+
+buildNav();
+document.getElementById("tg_restartBtn").onclick = resetAll;
+resetAll();
+
+})();
+</script>
+
+<script>
+(function(){
+
+/* =====================================================================
+   ONCOVIA — instrumento de classificação de risco e plano de ação
+===================================================================== */
+
+const domains = [
+  {
+    id:1,
+    title:"Integridade do Cateter",
+    framing:"Sinais clínicos locais e sistêmicos relacionados ao dispositivo.",
+    items:[
+      {key:"dor", label:"Dor local", anchors:[
+        "Ausente",
+        "Leve, intermitente, sem limitação do membro",
+        "Moderada a intensa, contínua, ou que limita o uso do membro"
+      ]},
+      {key:"hiperemia", label:"Hiperemia", anchors:[
+        "Ausente",
+        "Discreta, restrita ao óstio ou à loja do reservatório, sem calor associado",
+        "Extensa, com calor local ou progressão ao longo do trajeto do cateter"
+      ]},
+      {key:"secrecao", label:"Secreção", anchors:[
+        "Ausente",
+        "Serosa, discreta",
+        "Purulenta ou em grande quantidade"
+      ]},
+      {key:"edema", label:"Edema", anchors:[
+        "Ausente",
+        "Leve, sem diferença significativa de circunferência do membro",
+        "Moderado a importante, com diferença ≥ 3 cm em relação à circunferência basal"
+      ]},
+      {key:"febre", label:"Febre", anchors:[
+        "Afebril",
+        "Subfebril (37,8–38°C), sem outros sinais sistêmicos",
+        "≥ 38°C, principalmente se associada a calafrios ou outros sinais sistêmicos"
+      ]},
+    ]
+  },
+  {
+    id:2,
+    title:"Capacidade de Autocuidado",
+    framing:"Avaliada à luz da Teoria do Déficit de Autocuidado de Orem — o quanto a paciente consegue exercer sua própria agência de autocuidado frente às demandas terapêuticas do dispositivo.",
+    items:[
+      {key:"entende", label:"Entende os cuidados?", anchors:[
+        "Explica corretamente os cuidados com o cateter",
+        "Entende parcialmente, com dúvidas relevantes",
+        "Não entende ou não consegue verbalizar os cuidados"
+      ]},
+      {key:"reconhece", label:"Reconhece sinais de alerta?", anchors:[
+        "Reconhece todos os sinais de alarme esperados",
+        "Reconhece parcialmente os sinais de alarme",
+        "Não reconhece os sinais de alarme"
+      ]},
+      {key:"executa", label:"Consegue executar orientações?", anchors:[
+        "Executa as orientações de forma independente",
+        "Executa com apoio ou dificuldade parcial",
+        "Não consegue executar (limitação física, cognitiva ou sensorial)"
+      ]},
+      {key:"cuidador", label:"Possui cuidador de apoio?", anchors:[
+        "Sim, cuidador presente e capacitado",
+        "Cuidador presente, mas não capacitado ou com disponibilidade parcial",
+        "Sem cuidador de apoio"
+      ]},
+    ]
+  },
+  {
+    id:3,
+    title:"Navegação no Tratamento",
+    framing:"Capacidade da paciente de se orientar dentro do itinerário terapêutico e de buscar ajuda no momento certo.",
+    items:[
+      {key:"sabeajuda", label:"Sabe quando procurar ajuda?", anchors:[
+        "Identifica claramente quando procurar ajuda",
+        "Identifica parcialmente",
+        "Não sabe identificar quando procurar ajuda"
+      ]},
+      {key:"sabeligar", label:"Sabe para onde ligar?", anchors:[
+        "Sabe o contato correto do serviço",
+        "Sabe parcialmente, ou contato desatualizado",
+        "Não sabe nenhum contato de referência"
+      ]},
+      {key:"faltou", label:"Faltou consultas?", anchors:[
+        "Nenhuma falta recente",
+        "1 falta nos últimos 3 meses",
+        "2 ou mais faltas, ou padrão recorrente de faltas"
+      ]},
+      {key:"perdeu", label:"Perdeu procedimentos?", anchors:[
+        "Nenhum procedimento perdido",
+        "1 procedimento perdido ou atrasado",
+        "2 ou mais procedimentos perdidos"
+      ]},
+      {key:"inseguranca", label:"Demonstra insegurança?", anchors:[
+        "Demonstra confiança e autonomia",
+        "Alguma insegurança pontual",
+        "Insegurança marcada ou ansiedade significativa relatada"
+      ]},
+    ]
+  },
+];
+
+/* ---- planos por domínio x faixa (verde/amarelo/vermelho), baseados em
+   Orem (sistemas de enfermagem: apoio-educação / parcialmente compensatório /
+   totalmente compensatório) para os domínios 2 e 3 ---- */
+const domainPlans = {
+  1: {
+    verde: {
+      risco:"Baixo risco de complicação local do cateter neste momento.",
+      intervencao:"Inspeção visual de rotina do sítio/loja a cada turno ou acesso; manter reforço de técnica asséptica nos cuidados de manutenção.",
+      prioridade:"Rotina — próxima avaliação programada.",
+      orientacao:"Orientar a paciente sobre os sinais de alerta (dor, vermelhidão, secreção, inchaço, febre) e reforçar os cuidados com curativo e proteção do membro."
+    },
+    amarelo: {
+      risco:"Sinal inicial de alerta local, sem critério de emergência no momento da avaliação.",
+      intervencao:"Intensificar a avaliação do sítio; direcionar para o fluxo específico de triagem clínica (oclusão, infecção ou extravasamento, conforme o item alterado); comunicar o enfermeiro de referência ou o Time de Terapia Infusional (TTI).",
+      prioridade:"Alta — reavaliação em até 24 horas.",
+      orientacao:"Reforçar a técnica de manuseio do dispositivo, os sinais de piora e a necessidade de retorno antecipado caso os sintomas evoluam."
+    },
+    vermelho: {
+      risco:"Suspeita de complicação ativa do cateter (ex.: infecção, extravasamento, trombose, ruptura).",
+      intervencao:"Acionar imediatamente o fluxo de triagem clínica correspondente e comunicar o médico assistente — não aguardar a finalização da classificação de risco.",
+      prioridade:"Imediata.",
+      orientacao:"Orientar a paciente a não utilizar ou manipular o dispositivo até a avaliação; explicar o que esperar da avaliação clínica em curso."
+    }
+  },
+  2: {
+    verde: {
+      risco:"Paciente autônoma para o autocuidado relacionado ao cateter (agência de autocuidado preservada).",
+      intervencao:"Sistema de Apoio-Educação (Orem): reforço educativo simples, validando o entendimento pelo método de devolução (a paciente repete os cuidados com as próprias palavras).",
+      prioridade:"Rotina.",
+      orientacao:"Reforçar os requisitos universais de autocuidado relacionados ao dispositivo (higiene das mãos antes de manipular, proteção do sítio, hidratação, observação diária)."
+    },
+    amarelo: {
+      risco:"Déficit parcial de autocuidado — compreensão ou execução incompletas frente às demandas terapêuticas.",
+      intervencao:"Sistema Parcialmente Compensatório (Orem): intervenção educativa estruturada com demonstração prática e repetição; entrega de material personalizado em linguagem acessível; identificar a barreira específica (cognitiva, motora, sensorial ou social).",
+      prioridade:"Em até 24–48 horas, antes da próxima manipulação do cateter pela paciente ou cuidador.",
+      orientacao:"Agendar reforço educativo com o cuidador presente; considerar encaminhamento ao serviço social caso a barreira esteja relacionada a suporte ou condições domiciliares."
+    },
+    vermelho: {
+      risco:"Déficit total de autocuidado — a paciente não compreende ou não tem condições de executar os cuidados, sem rede de apoio adequada.",
+      intervencao:"Sistema Totalmente Compensatório (Orem): a equipe de enfermagem assume a execução ou supervisão direta dos cuidados; avaliação imediata da necessidade de suporte domiciliar formal, cuidador capacitado ou reinternação para reeducação.",
+      prioridade:"Imediata — antes da alta ou do próximo acesso ao dispositivo.",
+      orientacao:"Não liberar cuidados domiciliares sem suporte estruturado; acionar avaliação multiprofissional (serviço social, enfermagem navegadora)."
+    }
+  },
+  3: {
+    verde: {
+      risco:"Boa adesão e orientação quanto ao itinerário terapêutico.",
+      intervencao:"Seguimento habitual; reforço dos contatos de referência já conhecidos pela paciente.",
+      prioridade:"Rotina.",
+      orientacao:"Reforçar os canais de contato (telefone do setor) e confirmar o calendário de retornos."
+    },
+    amarelo: {
+      risco:"Sinais leves de insegurança ou dificuldade de navegação no itinerário terapêutico.",
+      intervencao:"Monitoramento mais frequente, com contato telefônico de checagem; reforço educativo sobre o fluxo de atendimento e os sinais de alarme.",
+      prioridade:"Em até 48 horas.",
+      orientacao:"Entregar material com telefones e fluxo de quando e para onde ligar; confirmar os próximos agendamentos com a paciente."
+    },
+    vermelho: {
+      risco:"Alto risco de descontinuidade do cuidado — faltas recorrentes, procedimentos perdidos ou insegurança marcada.",
+      intervencao:"Avaliação imediata da enfermagem navegadora; acionamento da equipe médica e/ou assistente social, se necessário; plano intensivo de acompanhamento com contato ativo e busca ativa em caso de nova falta.",
+      prioridade:"Imediata.",
+      orientacao:"Reorganizar a agenda com apoio da unidade; identificar barreiras de acesso (transporte, financeiras, de compreensão) e envolver a rede de apoio da paciente."
+    }
+  },
+};
+
+/* ---- plano global pela pontuação total (faixas ONCOVIA: 0–5 / 6–10 / ≥11) ---- */
+const globalPlans = {
+  verde: {
+    label:"Autocuidado adequado",
+    risco:"Baixo risco global.",
+    prioridade:"Rotina.",
+    items:["Reforço educativo simples","Seguimento habitual"]
+  },
+  amarelo: {
+    label:"Risco moderado",
+    risco:"Risco moderado de complicação ou de descontinuidade do cuidado.",
+    prioridade:"Alta — em até 48 horas.",
+    items:["Intervenção educativa estruturada","Entrega de material personalizado","Monitoramento mais frequente"]
+  },
+  vermelho: {
+    label:"Alto risco",
+    risco:"Alto risco — combinação de sinais clínicos, déficit de autocuidado e/ou falha de navegação.",
+    prioridade:"Imediata.",
+    items:["Avaliação imediata do enfermeiro","Acionamento da equipe médica se necessário","Plano intensivo de acompanhamento"]
+  },
+};
+
+function bandOf(score, max1, max2){
+  // faixas oficiais ONCOVIA para o total geral
+  if(score >= 11) return "vermelho";
+  if(score >= 6) return "amarelo";
+  return "verde";
+}
+function bandOfDomain(maxItemScore){
+  if(maxItemScore === 2) return "vermelho";
+  if(maxItemScore === 1) return "amarelo";
+  return "verde";
+}
+
+/* ---- estado ---- */
+let queue = [];      // lista linear de {domainIdx, itemIdx}
+let answers = {};    // key -> score
+let qPos = 0;
+
+domains.forEach((d, di) => d.items.forEach((it, ii) => queue.push({di, ii})));
+const totalQ = queue.length;
+
+const threadEl = document.getElementById("ov_thread");
+const progFill = document.getElementById("ov_progFill");
+const progText = document.getElementById("ov_progText");
+const progDomain = document.getElementById("ov_progDomain");
+
+function renderIntro(){
+  threadEl.innerHTML = "";
+  const card = document.createElement("div");
+  card.className = "intro-card";
+  card.innerHTML = `
+    <h2>Classificação de risco para complicações e plano de autocuidado</h2>
+    <p>Responda ${totalQ} itens distribuídos em 3 domínios. Cada item é pontuado em 0 (adequado), 1 (atenção) ou 2 (crítico). Ao final, o ONCOVIA® gera a classificação de risco (verde / amarelo / vermelho) e o plano de ação de enfermagem correspondente, para o conjunto e para cada domínio.</p>
+    <div class="domain-chip-row">
+      ${domains.map(d=>`<div class="domain-chip"><span class="num">D${d.id}</span><span class="txt"><b>${d.title}</b>${d.framing}</span></div>`).join("")}
+    </div>
+    <button class="start-btn" id="ov_startBtn">Iniciar avaliação →</button>
+  `;
+  threadEl.appendChild(card);
+  document.getElementById("ov_startBtn").onclick = ()=>{ qPos=0; answers={}; threadEl.innerHTML=""; askNext(); };
+  progFill.style.width = "0%";
+  progText.textContent = "Avaliação não iniciada";
+  progDomain.textContent = "";
+}
+
+function appendUserChip(text){
+  const div = document.createElement("div");
+  div.className = "msg-user";
+  div.textContent = text;
+  threadEl.appendChild(div);
+}
+
+function askNext(){
+  const prevOpts = threadEl.querySelectorAll(".opts");
+  prevOpts.forEach(o=>o.remove());
+
+  if(qPos >= totalQ){
+    renderResults();
+    return;
+  }
+  const {di, ii} = queue[qPos];
+  const domain = domains[di];
+  const item = domain.items[ii];
+
+  progFill.style.width = ((qPos)/totalQ*100)+"%";
+  progText.textContent = `Pergunta ${qPos+1} de ${totalQ}`;
+  progDomain.textContent = `Domínio ${domain.id} — ${domain.title}`;
+
+  const row = document.createElement("div");
+  row.className = "msg-bot";
+  row.innerHTML = `<div class="avatar">OV</div>
+    <div class="card">
+      <div class="card-tag">Domínio ${domain.id} · ${domain.title}</div>
+      <p><b>${item.label}</b></p>
+    </div>`;
+  threadEl.appendChild(row);
+
+  const opts = document.createElement("div");
+  opts.className = "opts";
+  item.anchors.forEach((anchor, score)=>{
+    const btn = document.createElement("button");
+    btn.className = "opt-btn";
+    btn.setAttribute("data-s", score);
+    btn.innerHTML = `<span class="scoreb">${score}</span><span>${anchor}</span>`;
+    btn.onclick = ()=>{
+      answers[item.key] = score;
+      appendUserChip(`${score} — ${anchor}`);
+      qPos++;
+      askNext();
+    };
+    opts.appendChild(btn);
+  });
+  threadEl.appendChild(opts);
+  window.scrollTo({top: document.body.scrollHeight, behavior:"smooth"});
+}
+
+function renderResults(){
+  progFill.style.width = "100%";
+  progText.textContent = "Avaliação concluída";
+  progDomain.textContent = "";
+
+  const prevOpts = threadEl.querySelectorAll(".opts");
+  prevOpts.forEach(o=>o.remove());
+
+  let total = 0;
+  const domainResults = domains.map(d=>{
+    let sub = 0, maxItem = 0;
+    d.items.forEach(it=>{ const s = answers[it.key]||0; sub += s; total += 0; if(s>maxItem) maxItem = s; });
+    return {domain:d, sub, maxItem};
+  });
+  // recompute total properly (avoid double count from loop above)
+  total = Object.values(answers).reduce((a,b)=>a+b,0);
+
+  const band = bandOf(total);
+  const gp = globalPlans[band];
+
+  const maxScore = totalQ*2;
+  const frac = Math.min(total/maxScore, 1);
+  const r = 46, circ = 2*Math.PI*r;
+  const dash = circ*frac;
+
+  const wrap = document.createElement("div");
+  wrap.className = "dash";
+  wrap.innerHTML = `
+    <div class="dash-head">
+      <div class="ring-wrap">
+        <svg width="108" height="108" viewBox="0 0 108 108">
+          <circle cx="54" cy="54" r="${r}" fill="none" stroke="#E4E7E5" stroke-width="10"/>
+          <circle cx="54" cy="54" r="${r}" fill="none" stroke="var(--${band})" stroke-width="10"
+            stroke-dasharray="${dash} ${circ}" stroke-linecap="round"/>
+        </svg>
+        <div class="ring-score"><span class="n">${total}</span><span class="o">de ${maxScore}</span></div>
+      </div>
+      <div class="dash-head-text">
+        <span class="pill ${band}">${band}</span>
+        <h3>${gp.label}</h3>
+        <div style="font-size:12.5px;color:var(--ink-soft);">Prioridade: ${gp.prioridade}</div>
+      </div>
+    </div>
+
+    <div class="global-plan ${band}">
+      <h4>Plano de ação geral — ONCOVIA</h4>
+      <p style="margin:0 0 8px;font-size:13px;">${gp.risco}</p>
+      <ul>${gp.items.map(i=>`<li>${i}</li>`).join("")}</ul>
+    </div>
+
+    <div class="domain-cards" id="ov_domainCards"></div>
+
+    <div class="restart-row"><button class="restart-btn" id="ov_restartBtn">↺ Nova avaliação</button></div>
+  `;
+  threadEl.appendChild(wrap);
+
+  const dcWrap = document.getElementById("ov_domainCards");
+  domainResults.forEach(({domain, sub, maxItem})=>{
+    const dband = bandOfDomain(maxItem);
+    const plan = domainPlans[domain.id][dband];
+    const dmax = domain.items.length*2;
+    const dfrac = Math.min(sub/dmax,1)*100;
+    const card = document.createElement("div");
+    card.className = "dcard";
+    card.innerHTML = `
+      <div class="dcard-top">
+        <span class="name">Domínio ${domain.id} — ${domain.title}</span>
+        <span class="pill ${dband}">${sub}/${dmax}</span>
+      </div>
+      <div class="dcard-bar"><div class="dcard-bar-fill ${dband}" style="width:${dfrac}%"></div></div>
+      <div class="dcard-row"><b>Risco</b>${plan.risco}</div>
+      <div class="dcard-row"><b>Intervenção</b>${plan.intervencao}</div>
+      <div class="dcard-row"><b>Prioridade</b>${plan.prioridade}</div>
+      <div class="dcard-row" style="margin-bottom:0;"><b>Orientação de autocuidado</b>${plan.orientacao}</div>
+    `;
+    dcWrap.appendChild(card);
+  });
+
+  document.getElementById("ov_restartBtn").onclick = ()=>{ renderIntro(); };
+  window.scrollTo({top: document.body.scrollHeight, behavior:"smooth"});
+}
+
+renderIntro();
+
+})();
+</script>
+
+</body>
+</html>
